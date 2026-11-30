@@ -66,11 +66,11 @@ export async function runImport(instName, opts = {}) {
 }
 
 async function importChat(inst, cw, chat, since) {
-  let conv = await ensureConversation(inst, cw, chat.chatKey, chat.name || undefined);
+  let conv = await ensureConversation(inst, cw, chat.chatKey, chat.name || undefined, { keepResolved: true });
   if (!conv.created) {
     // o cache pode apontar para uma conversa que não existe mais (ex.: troca de conta/inbox): confirma e se recupera
     try { await cw.getConversation(conv.cw_conversation_id); }
-    catch (e) { if (e.status !== 404) throw e; await db.dropConv(inst.name, chat.chatKey); conv = await ensureConversation(inst, cw, chat.chatKey, chat.name || undefined); }
+    catch (e) { if (e.status !== 404) throw e; await db.dropConv(inst.name, chat.chatKey); conv = await ensureConversation(inst, cw, chat.chatKey, chat.name || undefined, { keepResolved: true }); }
   }
   const imported = new Map(); // id WhatsApp -> id da mensagem no Chatwoot (para respostas)
   let batch = [];             // criadas e ainda sem a data original

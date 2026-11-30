@@ -32,9 +32,19 @@ async function findOrCreateGroupContact(inst, cw, jid) {
   return cw.createContact({ inbox_id: inst.inbox_id, name: name ? `${name} (GROUP)` : `${digits(jid)} (GROUP)`, identifier: jid });
 }
 
-export async function ensureConversation(inst, cw, chatJid, pushName) {
+// opts.keepResolved: usado pela importação de histórico (conversas importadas ficam resolvidas de propósito)
+export async function ensureConversation(inst, cw, chatJid, pushName, opts = {}) {
   const cached = await db.conv(inst.name, chatJid);
-  if (cached) return cached;
+  if (cached) {
+    // Conversa em cache resolvida: sem "reabrir", a próxima mensagem deve gerar uma conversa NOVA
+    // (senão o Chatwoot reabre a mesma e o ID se mantém).
+    if (opts.keepResolved || inst.reopen_conversation) return cached;
+    try {
+      const c = await cw.getConversation(cached.cw_conversation_id);
+      if (c?.status !== 'resolved') return cached;
+    } catch (e) { if (e.status !== 404) throw e; }
+    await db.dropConv(inst.name, chatJid);
+  }
   const isGroup = chatJid.endsWith('@g.us');
   const phone = digits(chatJid);
   const variants = phoneVariants(phone);
