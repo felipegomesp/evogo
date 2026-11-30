@@ -19,7 +19,7 @@ O binário do Evolution Go **não é alterado**. Toda a lógica está na ponte.
 |---|---|
 | Texto | `Message.conversation` ou `extendedTextMessage.text` vira mensagem *incoming* na conversa do contato |
 | Contato | Telefone vem de `Info.Chat`/`Sender` (`@s.whatsapp.net`); `@lid` é ignorado como identidade (usa `SenderAlt` só como apoio). Nome = `PushName`. Busca por telefone com as **duas variações do nono dígito** (55 + DDD + 9) |
-| Conversa | Reaproveita a conversa aberta da inbox; se resolvida, cria nova (ou reabre, se a opção estiver ligada). Opção "pendente" |
+| Conversa | Reaproveita a conversa aberta da inbox; se resolvida, cria nova com **ID novo** (ou reabre a mesma, se a opção estiver ligada). Opção "pendente". Desde a 0.3.5, mesmo com a conversa em cache a ponte consulta o status no Chatwoot (1 `GET` extra por mensagem): se estiver `resolved` ou apagada (404), descarta o cache e cria outra. A importação de histórico ignora essa checagem (`keepResolved`) |
 | Reply | `contextInfo.stanzaID` → `in_reply_to` do Chatwoot (via tabela de mapeamento) |
 | Imagem, vídeo, áudio, documento, sticker | O evogo entrega o arquivo em `Message.base64`; a ponte anexa (multipart) com o nome/mimetype corretos e a legenda |
 | Mensagem enviada do celular | `Info.IsFromMe = true` vira mensagem *outgoing* (sem reenviar) |
