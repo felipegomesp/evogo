@@ -1,5 +1,6 @@
 import { config } from './config.mjs';
 import { log } from './log.mjs';
+import { linkPreview } from './linkpreview.mjs';
 
 async function call(token, method, path, body) {
   const res = await fetch(config.evogoUrl + path, {
@@ -29,6 +30,16 @@ async function withLidFallback(t, number, send) {
 export const evogo = {
   sendText: (t, { number, text, id, quoted, delay }) =>
     withLidFallback(t, number, (n) => call(t, 'POST', '/send/text', { number: n, text, id, quoted, delay, formatJid: false })),
+  // Texto com link: tenta mandar como card (/send/link); se não houver preview ou der erro, cai no texto puro.
+  async sendTextSmart(t, args) {
+    const pv = await linkPreview(args.text);
+    if (pv) {
+      try {
+        return await withLidFallback(t, args.number, (n) => call(t, 'POST', '/send/link', { number: n, text: args.text, url: pv.url, title: pv.title, description: pv.description, imgUrl: pv.imgUrl, id: args.id, quoted: args.quoted, delay: args.delay, formatJid: false }));
+      } catch (e) { log.warn('/send/link falhou, enviando como texto', { err: e.message }); }
+    }
+    return evogo.sendText(t, args);
+  },
   sendMedia: (t, { number, url, type, caption, filename, id, quoted }) =>
     withLidFallback(t, number, (n) => call(t, 'POST', '/send/media', { number: n, url, type, caption, filename, id, quoted, formatJid: false })),
   edit: (t, { chat, messageId, message }) => call(t, 'POST', '/message/edit', { chat, messageId, message }),

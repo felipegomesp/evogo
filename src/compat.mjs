@@ -39,7 +39,7 @@ export async function handleSendText(req, res, instName, readJson) {
     } catch (e) { log.warn('não consegui espelhar no Chatwoot a mensagem enviada pela API', { inst: inst.name, err: e.message }); }
   }
   try {
-    await evogo.sendText(inst.evogo_token, { number: jid, text: signBotText(inst, text), id, delay: Number(b.delay) || undefined, quoted: quotedId ? { messageId: quotedId } : undefined });
+    await evogo.sendTextSmart(inst.evogo_token, { number: jid, text: signBotText(inst, text), id, delay: Number(b.delay) || undefined, quoted: quotedId ? { messageId: quotedId } : undefined });
   } catch (e) {
     if (cwRef) await cwRef.cw.updateStatus(cwRef.convId, cwRef.msgId, 'failed', e.message.slice(0, 200)).catch(() => {});
     log.error('sendText (compat) falhou', { inst: inst.name, err: e.message });

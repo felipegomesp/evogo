@@ -211,7 +211,7 @@ async function outbound(inst, b) {
     await db.saveMsg({ instance: inst.name, wa_id: id, chat_jid: chat, cw_message_id: i === 0 ? b.id : null, cw_conversation_id: cwConv, from_me: true, content });
     try {
       if (!a) {
-        await evogo.sendText(inst.evogo_token, { number: chat, text: sign(inst, b, content), id, quoted });
+        await evogo.sendTextSmart(inst.evogo_token, { number: chat, text: sign(inst, b, content), id, quoted });
       } else {
         await evogo.sendMedia(inst.evogo_token, {
           number: chat, url: mediaProxyUrl(a.data_url), type: attType[a.file_type] ?? 'document',

@@ -35,6 +35,7 @@ O binário do Evolution Go **não é alterado**. Toda a lógica está na ponte.
 | Funcionalidade | Como funciona |
 |---|---|
 | Texto | Webhook `message_created` (*outgoing*, não privada) → `POST /send/text` com `id` gerado pela ponte |
+| Link com card (preview) | Desde a 0.3.6 (testado em produção). Se o texto tem uma URL, a ponte lê as tags Open Graph da página (`src/linkpreview.mjs`: título, descrição, imagem; só hosts públicos, timeout 5 s) e envia por `POST /send/link` (`evogo.sendTextSmart`), como o WhatsApp faz ao colar um link. Sem título/preview ou erro no `/send/link` → cai para `/send/text` (link puro). Vale também para o `sendText` compatível com a v2 |
 | Anexos | Cada anexo → `POST /send/media` (`type`: image/video/audio/document); a URL do anexo é reescrita para o endereço interno do Chatwoot; legenda no primeiro |
 | Reply | `content_attributes.in_reply_to` → `quoted {messageId, participant}` |
 | Assinatura | Opcional: prefixa `*Nome do atendente:*` |
